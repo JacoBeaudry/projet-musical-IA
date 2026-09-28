@@ -1,0 +1,10 @@
+# Dataset FMA
+data/fma_small/
+data/fma_metadata/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
