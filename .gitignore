@@ -2,6 +2,9 @@
 data/fma_small/
 data/fma_metadata/
 
+# Données brutes du Million Song Dataset (544 Mo, recréées par scripts/preparer_donnees_msd.py)
+data/msd/raw/
+
 # Python
 __pycache__/
 *.pyc
