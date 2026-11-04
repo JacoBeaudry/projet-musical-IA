@@ -9,3 +9,6 @@ archives_initiales/data/
 # Fichiers temporaires
 __pycache__/
 .ipynb_checkpoints/
+
+# Datasets volumineux
+dataset/
