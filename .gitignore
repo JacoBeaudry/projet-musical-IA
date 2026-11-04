@@ -1,10 +1,11 @@
-# Dataset FMA
-data/fma_small/
-data/fma_metadata/
+# Données volumineuses
+data/
+archives_initiales/data/
 
-# Python
+# Fichiers audio
+*.mp3
+*.wav
+
+# Fichiers temporaires
 __pycache__/
-*.pyc
-
-# Jupyter
 .ipynb_checkpoints/
