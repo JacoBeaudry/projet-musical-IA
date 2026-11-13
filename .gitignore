@@ -12,3 +12,6 @@ __pycache__/
 
 # Datasets volumineux
 dataset/
+
+# Base locale MLflow
+notebook/mlflow.db
