@@ -1,18 +1,35 @@
+
+# Environnement Python
+.venv/
+venv/
+
+# Fichiers Python temporaires
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
 # Données volumineuses
 data/
+dataset/
 archives_initiales/data/
 
 # Fichiers audio
 *.mp3
 *.wav
 
-# Fichiers temporaires
-__pycache__/
-.ipynb_checkpoints/
-
-# Datasets volumineux
-dataset/
-
-# Base locale MLflow
+# MLflow local
+mlartifacts/
+notebook/mlruns/
 notebook/mlflow.db
 mlflow.db
+
+# Configuration locale
+.vscode/
+.postman/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Configuration locale Postman
+postman/
