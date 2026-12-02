@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MelodyMatch | Recommandation musicale</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">♫</span>
+                <span>MelodyMatch</span>
+            </div>
+            <span class="status">
+                <span class="status-dot"></span>
+                Modèle KNN actif
+            </span>
+        </header>
+
+        <section class="hero">
+            <span class="eyebrow">RECOMMANDATION MUSICALE PERSONNALISÉE</span>
+            <h1>Votre prochain coup de cœur<br>
+                <span>est peut-être ici.</span>
+            </h1>
+            <p>Ajoutez des chansons que vous aimez. Notre système analyse vos goûts et découvre des morceaux susceptibles de vous plaire.</p>
+        </section>
+
+        <section class="input-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Votre profil musical</h2>
+                    <p>Une chanson par ligne, au format Titre — Artiste.</p>
+                </div>
+                <span class="counter" id="songCounter">0 chansons</span>
+            </div>
+
+            <textarea
+                id="songsInput"
+                placeholder="Baby — Justin Bieber&#10;Blinding Lights — The Weeknd&#10;Gasolina — Daddy Yankee"
+            ></textarea>
+
+            <div class="input-footer">
+                <span>Ajoutez plusieurs chansons pour enrichir votre profil.</span>
+                <button id="recommendButton" onclick="getRecommendations()">
+                    <span>♫</span> Découvrir mes recommandations
+                </button>
+            </div>
+
+            <div id="errorMessage" class="error hidden"></div>
+        </section>
+
+        <section id="resultsSection" class="results-section hidden">
+
+            <div class="results-heading">
+                <div>
+                    <span class="eyebrow">VOTRE SÉLECTION</span>
+                    <h2>Des morceaux à découvrir</h2>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <span class="stat-number" id="recognizedCount">0</span>
+                    <span>Chansons reconnues</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="missingCount">0</span>
+                    <span>Chansons introuvables</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="recommendationCount">0</span>
+                    <span>Recommandations</span>
+                </div>
+            </div>
+
+            <div id="missingSongs" class="missing-songs hidden"></div>
+
+            <div id="recommendationsList" class="recommendations-list"></div>
+
+        </section>
+
+        <footer>
+            <span>MelodyMatch</span>
+            <span>Propulsé par KNN User-User · k = 50</span>
+        </footer>
+
+    </main>
+
+    <script>
+        const songsInput = document.getElementById("songsInput");
+        const songCounter = document.getElementById("songCounter");
+
+        songsInput.addEventListener("input", () => {
+            const songs = songsInput.value
+                .split("\n")
+                .map(song => song.trim())
+                .filter(song => song.length > 0);
+
+            songCounter.textContent =
+                songs.length + (songs.length > 1 ? " chansons" : " chanson");
+        });
+
+        async function getRecommendations() {
+
+            const button = document.getElementById("recommendButton");
+            const error = document.getElementById("errorMessage");
+            const results = document.getElementById("resultsSection");
+
+            const chansons = songsInput.value
+                .split("\n")
+                .map(song => song.trim())
+                .filter(song => song.length > 0);
+
+            error.classList.add("hidden");
+            results.classList.add("hidden");
+
+            if (chansons.length === 0) {
+                error.textContent = "Veuillez ajouter au moins une chanson.";
+                error.classList.remove("hidden");
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Analyse de votre profil...";
+
+            try {
+
+                const response = await fetch("/recommander", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ chansons })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.erreur || "Une erreur est survenue.");
+                }
+
+                document.getElementById("recognizedCount").textContent =
+                    data.chansons_reconnues.length;
+
+                document.getElementById("missingCount").textContent =
+                    data.chansons_introuvables.length;
+
+                document.getElementById("recommendationCount").textContent =
+                    data.recommandations.length;
+
+                const missingSongs = document.getElementById("missingSongs");
+
+                if (data.chansons_introuvables.length > 0) {
+                    missingSongs.innerHTML = `
+                        <strong>Chansons non reconnues :</strong>
+                        <ul>
+                            ${data.chansons_introuvables.map(song =>
+                                `<li>${escapeHTML(song)}</li>`
+                            ).join("")}
+                        </ul>
+                    `;
+                    missingSongs.classList.remove("hidden");
+                } else {
+                    missingSongs.classList.add("hidden");
+                }
+
+                const list = document.getElementById("recommendationsList");
+
+                list.innerHTML = data.recommandations.map((song, index) => `
+                    <div class="recommendation-card">
+                        <div class="rank">${index + 1}</div>
+                        <div class="music-note">♫</div>
+                        <div class="song-info">
+                            <strong>${escapeHTML(song.chanson)}</strong>
+                            <span>Recommandation personnalisée</span>
+                        </div>
+                        <div class="score">
+                            <span>${Number(song.score).toFixed(4)}</span>
+                            <small>Score</small>
+                        </div>
+                    </div>
+                `).join("");
+
+                results.classList.remove("hidden");
+
+                results.scrollIntoView({ behavior: "smooth" });
+
+            } catch (err) {
+                error.textContent = err.message;
+                error.classList.remove("hidden");
+            } finally {
+                button.disabled = false;
+                button.innerHTML = "<span>♫</span> Découvrir mes recommandations";
+            }
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+    </script>
+
+</body>
+</html>

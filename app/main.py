@@ -1,11 +1,11 @@
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 
 from app.model_loader import charger_modele
 from app.recommendation import generer_recommandations
 
 
-# Initialiser l'API
+# Initialiser l'application
 app = Flask(__name__)
 
 # Charger le modèle une seule fois au démarrage
@@ -14,6 +14,11 @@ modele = charger_modele()
 
 @app.route("/", methods=["GET"])
 def accueil():
+    return render_template("index.html")
+
+
+@app.route("/health", methods=["GET"])
+def health():
     return jsonify({
         "message": "API de recommandation musicale opérationnelle"
     })
