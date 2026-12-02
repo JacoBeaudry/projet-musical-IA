@@ -33,3 +33,17 @@ Thumbs.db
 
 # Configuration locale Postman
 postman/
+
+# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Certificats et clés privées
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs
+*.log
